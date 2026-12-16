@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saibala Sundram — Field Journal</title>
+  <style>
+    :root {
+      /* Sunlit Anime Canopy Mode */
+      --glass: rgba(255, 255, 255, 0.44);
+      --glass-hover: rgba(255, 255, 255, 0.62);
+      --now-glass: rgba(245, 252, 248, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --rim-light: rgba(255, 255, 255, 0.88);
+      --glaze-spot: rgba(255, 255, 255, 0.68);
+      --sweep-shine: rgba(255, 255, 255, 0.55);
+      --text: #132420;
+      --muted: #384d46;
+      --accent: #14635b;
+      --curious: #9e6014;
+      --line: rgba(20, 99, 91, 0.32);
+      --tag-bg: rgba(255, 255, 255, 0.54);
+      --shadow: 0 12px 36px rgba(15, 30, 26, 0.08);
+      --tint-overlay: rgba(242, 247, 245, 0.14);
+    }
+
+    body.dark {
+      /* Deep Twilight Anime Mode */
+      --glass: rgba(14, 25, 28, 0.54);
+      --glass-hover: rgba(20, 36, 40, 0.7);
+      --now-glass: rgba(24, 44, 47, 0.64);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --rim-light: rgba(255, 255, 255, 0.24);
+      --glaze-spot: rgba(85, 225, 210, 0.24);
+      --sweep-shine: rgba(255, 255, 255, 0.18);
+      --text: #e6f1ef;
+      --muted: #98aea9;
+      --accent: #45c4b8;
+      --curious: #eab04d;
+      --line: rgba(69, 196, 184, 0.36);
+      --tag-bg: rgba(255, 255, 255, 0.08);
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      --tint-overlay: rgba(10, 18, 20, 0.56);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-image: linear-gradient(var(--tint-overlay), var(--tint-overlay)), url('bg.png');
+      background-size: cover;
+      background-position: center 25%;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      color: var(--text);
+      line-height: 1.62;
+      padding: 2.5rem 2rem 4rem;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: color 0.3s ease;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* Floating pollen/firefly motes */
+    .mote-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .mote {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 50%;
+      filter: blur(1px);
+      animation: floatMote 15s infinite linear;
+    }
+    @keyframes floatMote {
+      0% { transform: translateY(105vh) translateX(0) scale(0.6); opacity: 0; }
+      20% { opacity: 0.85; }
+      80% { opacity: 0.85; }
+      100% { transform: translateY(-10vh) translateX(80px) scale(1.1); opacity: 0; }
+    }
+
+    /* Two-Column Workbench */
+    .workbench {
+      position: relative;
+      z-index: 2;
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 2.25rem;
+      align-items: start;
+    }
+    @media (max-width: 940px) {
+      .workbench { grid-template-columns: 1fr; gap: 2rem; }
+    }
+
+    /* Frosted Glass Tile + Diagonal Shine Sweep + Cursor Glaze */
+    .glass-tile {
+      position: relative;
+      overflow: hidden;
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--rim-light);
+      transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .glass-tile::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        var(--sweep-shine) 50%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .glass-tile:hover::before {
+      animation: glassSweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes glassSweep {
+      0% { left: -130%; }
+      100% { left: 165%; }
+    }
+    .glass-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        240px circle at var(--mx, -300px) var(--my, -300px),
+        var(--glaze-spot),
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .glass-tile:hover::after { opacity: 1; }
+    .glass-tile:hover {
+      background: var(--glass-hover);
+      border-color: var(--rim-light);
+      transform: translateY(-3px);
+    }
+
+    /* Left Sticky Independently Scrollable Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 1.75rem;
+      max-height: calc(100vh - 3.5rem);
+      overflow-y: auto;
+      padding-right: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--glass-border) transparent;
+    }
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+    .sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: var(--glass-border);
+      border-radius: 999px;
+    }
+    .sidebar::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+    @media (max-width: 940px) {
+      .sidebar {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+        padding-right: 0;
+      }
+    }
+
+    .side-card { border-radius: 20px; padding: 1.35rem; flex-shrink: 0; }
+    .id-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+    h1 { font-size: 1.62rem; margin: 0; letter-spacing: -0.025em; line-height: 1.2; }
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.35rem;
+      position: relative;
+      z-index: 3;
+    }
+    .theme-btn {
+      background: var(--tag-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn.playing {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 12px rgba(20, 99, 91, 0.3);
+    }
+
+    .bio { margin: 0.45rem 0 1.05rem; color: var(--muted); font-size: 0.9rem; }
+    .social-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.48rem;
+      position: relative;
+      z-index: 3;
+    }
+    .social-grid a {
+      text-decoration: none;
+      text-align: center;
+      color: var(--text);
+      background: var(--tag-bg);
+      border: 1px solid var(--glass-border);
+      padding: 0.36rem 0.5rem;
+      border-radius: 10px;
+      font-size: 0.81rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .social-grid a:hover { border-color: var(--accent); color: var(--accent); }
+
+    .now-box {
+      background: var(--now-glass);
+      border-color: rgba(180, 120, 40, 0.48);
+    }
+    .kicker {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--curious);
+      margin-bottom: 0.38rem;
+      display: block;
+    }
+    .now-box p { margin: 0; font-size: 0.88rem; }
+
+    .anchor-title {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 0 0 0.6rem;
+    }
+    .anchor-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+      position: relative;
+      z-index: 3;
+    }
+    .anchor-list strong { color: var(--text); font-weight: 600; }
+    .anchor-list a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .anchor-list a:hover { text-decoration: underline; }
+
+    /* Right Main Canvas */
+    .canvas { min-width: 0; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      font-weight: 700;
+      background: var(--glass);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 4px 14px rgba(15, 30, 26, 0.08), inset 0 1px 0 var(--rim-light);
+      padding: 0.32rem 0.85rem;
+      border-radius: 999px;
+    }
+    .deck-nav { display: flex; gap: 0.4rem; }
+    .nav-btn {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Horizontal Highlights Deck */
+    .deck-frame { position: relative; margin-bottom: 2.15rem; }
+    .h-track {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 0.25rem 1.5rem 0.75rem 0.05rem;
+      scrollbar-width: none;
+    }
+    .h-track::-webkit-scrollbar { display: none; }
+
+    .h-card {
+      flex: 0 0 272px;
+      scroll-snap-align: start;
+      border-radius: 18px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .h-card.now {
+      background: var(--now-glass);
+      border-color: rgba(180, 120, 40, 0.48);
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      margin-bottom: 0.58rem;
+    }
+    .badge {
+      background: var(--tag-bg);
+      color: var(--muted);
+      padding: 0.16rem 0.52rem;
+      border-radius: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .now .badge { color: var(--curious); background: rgba(180, 120, 40, 0.16); }
+    .cert-badge { color: var(--accent); border: 1px solid rgba(20, 99, 91, 0.28); }
+    .date { color: var(--muted); }
+    .h-card h3 { font-size: 1.01rem; margin: 0 0 0.42rem; line-height: 1.36; }
+    .h-card p { font-size: 0.87rem; color: var(--muted); margin: 0 0 1.05rem; line-height: 1.52; }
+    .links { display: flex; flex-wrap: wrap; gap: 0.9rem; position: relative; z-index: 3; }
+    .links a { color: var(--accent); text-decoration: none; font-size: 0.83rem; font-weight: 600; }
+    .links a:hover { text-decoration: underline; }
+
+    /* Filter Bar & Vertical Year-Grouped Stream */
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.4rem;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+    }
+    .pill {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      color: var(--muted);
+      padding: 0.34rem 0.84rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.81rem;
+      transition: all 0.15s ease;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--text); }
+    .pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+    .count-tag {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .year-block { margin-bottom: 2rem; }
+    .year-heading {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      padding: 0.18rem 0.7rem;
+      border-radius: 999px;
+      margin: 0 0 0.95rem 0.1rem;
+    }
+
+    .stream {
+      position: relative;
+      padding-left: 1.65rem;
+      border-left: 2px solid var(--line);
+      margin-left: 0.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+    .v-item { position: relative; }
+    .v-item::before {
+      content: "";
+      position: absolute;
+      left: -2.04rem;
+      top: 1.4rem;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--glass);
+      z-index: 2;
+    }
+    .v-card {
+      border-radius: 17px;
+      padding: 1.18rem 1.38rem;
+    }
+    .v-card:hover { transform: translateX(3px); }
+    .v-card h2 { font-size: 1.03rem; margin: 0 0 0.35rem; }
+    .v-card p { margin: 0 0 0.8rem; font-size: 0.9rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="mote-container" id="motes"></div>
+
+  <div class="workbench">
+    <!-- Left Sticky Scrollable Sidebar -->
+    <aside class="sidebar">
+      <div class="side-card glass-tile">
+        <div class="id-top">
+          <h1>Saibala Sundram</h1>
+          <div class="controls-stack">
+            <button class="theme-btn mono" onclick="toggleTheme()" id="themeBtn">☀ Day Sunlit</button>
+            <button class="theme-btn mono" onclick="toggleAudio()" id="audioBtn">♫ Sound Off</button>
+          </div>
+        </div>
+        <p class="bio">A personal scrapbook of AI agents, robotics builds, workshops, and experiments that were fun to put together.</p>
+        <div class="social-grid">
+          <a href="https://github.com/saibala2905" target="_blank">GitHub</a>
+          <a href="https://www.linkedin.com/in/saibala-sundram" target="_blank">LinkedIn</a>
+          <a href="https://www.youtube.com/@turingnexus" target="_blank">YouTube</a>
+          <a href="https://scholar.google.com/citations?user=70YCCmsAAAAJ&hl=en" target="_blank">Scholar</a>
+        </div>
+      </div>
+
+      <div class="side-card glass-tile now-box">
+        <span class="kicker mono">● Currently Tinkering</span>
+        <p>Onboarding onto physical robot hardware in <strong>Cyberwave Cohort 3</strong> and recording Tamil tech &amp; gaming walkthroughs on <strong>@turingnexus</strong>.</p>
+      </div>
+
+      <div class="side-card glass-tile">
+        <h3 class="anchor-title mono">Journey &amp; Education</h3>
+        <ul class="anchor-list">
+          <li><strong>SAP</strong> · AI Developer (2025–Present)</li>
+          <li><strong>Cymbeline</strong> · ML/AI &amp; IoT (2021–2025)</li>
+          <li><strong>LEOS, ISRO</strong> · Project Trainee (2021)</li>
+          <li><strong>BITS Pilani</strong> · M.Tech Data Science</li>
+          <li><strong>MSRUAS</strong> · B.Tech ECE</li>
+        </ul>
+      </div>
+
+      <div class="side-card glass-tile">
+        <h3 class="anchor-title mono">Drive Certificates &amp; Paper</h3>
+        <ul class="anchor-list">
+          <li><a href="https://ieeexplore.ieee.org/abstract/document/9622605/" target="_blank">IEEE CONECCT '21 LIBS Paper →</a></li>
+          <li><a href="https://drive.google.com/file/d/18dvgSsuevzc21eznpOZ3mBQmQBe8NOwY/view?usp=drivesdk" target="_blank">KSP Datathon 2026 Certificate →</a></li>
+          <li><a href="https://drive.google.com/file/d/1HWG6A6_PRDnUZNnyqRkUJTWreELryyld/view?usp=drivesdk" target="_blank">Cohere ML Summer School '26 →</a></li>
+          <li><a href="https://drive.google.com/file/d/1wh8b0S6H19q6eQ15Fzn_6SdINtsbG-Z3/view?usp=drivesdk" target="_blank">Certified AI Engineer (2024) →</a></li>
+          <li><a href="https://drive.google.com/file/d/1WwmpnDp_eHxqT-yaLg_d_XaAOLs1nBUN/view?usp=drivesdk" target="_blank">IBM LLM Chatbot Certificate →</a></li>
+          <li><a href="https://drive.google.com/file/d/1QuqSoDEay3LeKw921EkODFw-k_eDDjtj/view?usp=drivesdk" target="_blank">HCL GUVI AI-for-India (2021) →</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Right Main Canvas -->
+    <main class="canvas">
+      <div class="section-head">
+        <span class="section-label mono">✦ Highlights &amp; Current Tinkering</span>
+        <div class="deck-nav">
+          <button class="nav-btn" onclick="slideDeck(-288)" aria-label="Scroll left">←</button>
+          <button class="nav-btn" onclick="slideDeck(288)" aria-label="Scroll right">→</button>
+        </div>
+      </div>
+
+      <div class="deck-frame">
+        <div class="h-track" id="deck">
+          <article class="h-card glass-tile now">
+            <div>
+              <div class="meta mono"><span class="badge">● NOW</span><span>DEC 2026</span></div>
+              <h3>Cyberwave Cohort 3 — Hardware Track</h3>
+              <p>Selected for the hardware track and onboarding onto physical robot hardware—connecting agentic loops with real actuators.</p>
+            </div>
+            <div class="links">
+              <a href="https://github.com/saibala2905" target="_blank">GitHub →</a>
+            </div>
+          </article>
+
+          <article class="h-card glass-tile">
+            <div>
+              <div class="meta mono"><span class="badge">DATATHON</span><span>DEC 2026</span></div>
+              <h3>Karnataka State Police Datathon 2026</h3>
+              <p>Built and deployed an autonomous crime intelligence prototype on Zoho Catalyst (Hack2Skill cohort).</p>
+            </div>
+            <div class="links">
+              <a href="https://drive.google.com/file/d/18dvgSsuevzc21eznpOZ3mBQmQBe8NOwY/view?usp=drivesdk" target="_blank">Certificate →</a>
+              <a href="https://github.com/saibala2905" target="_blank">GitHub →</a>
+            </div>
+          </article>
+
+          <article class="h-card glass-tile">
+            <div>
+              <div class="meta mono"><span class="badge">ROBOTICS SIM</span><span>OCT 2026</span></div>
+              <h3>SO-101 Workcell &amp; SAC Policy</h3>
+              <p>Language-driven SO-101 workcell in MuJoCo with VLM planning, SAC grasp policy (98%/90%), and Cyberwave twin export.</p>
+            </div>
+            <div class="links">
+              <a href="https://github.com/saibala2905/so101-workcell" target="_blank">so101-workcell →</a>
+            </div>
+          </article>
+
+          <article class="h-card glass-tile">
+            <div>
+              <div class="meta mono"><span class="badge">ESSAY + CODE</span><span>SEP 2026</span></div>
+              <h3>When AI Shouldn’t Guess (ITR-2)</h3>
+              <p>Exploring JEV / System One primitives for evidence-aware validation and honest uncertainty expression.</p>
+            </div>
+            <div class="links">
+              <a href="https://github.com/saibala2905/itr2-evidence-reasoning-jev" target="_blank">Repo →</a>
+              <a href="https://www.linkedin.com/pulse/when-ai-shouldnt-guess-exploring-jev-through-itr-2-saibala-sundram-q6kpf/" target="_blank">Article →</a>
+            </div>
+          </article>
+
+          <article class="h-card glass-tile">
+            <div>
+              <div class="meta mono"><span class="badge">YOUTUBE // TAMIL</span><span>2026</span></div>
+              <h3>RAG Explained in Tamil</h3>
+              <p>Step-by-step local AI search walkthrough built with n8n, Qdrant, and a local LLM on @turingnexus.</p>
+            </div>
+            <div class="links">
+              <a href="https://www.youtube.com/watch?v=iwuP5TJmSWk" target="_blank">Watch Video →</a>
+            </div>
+          </article>
+
+          <article class="h-card glass-tile">
+            <div>
+              <div class="meta mono"><span class="badge">RESEARCH</span><span>IEEE '21</span></div>
+              <h3>LIBS Plasma Spectra Denoising</h3>
+              <p>Algorithm optimization achieving ~99% elemental detection accuracy on low-pressure LIBS spectra from LEOS-ISRO.</p>
+            </div>
+            <div class="links">
+              <a href="https://ieeexplore.ieee.org/abstract/document/9622605/" target="_blank">IEEE Paper →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filters">
+          <button class="pill active" onclick="renderLog('all', this)">Everything</button>
+          <button class="pill" onclick="renderLog('build', this)">Builds &amp; Hackathons</button>
+          <button class="pill" onclick="renderLog('robotics', this)">Robotics &amp; Research</button>
+          <button class="pill" onclick="renderLog('room', this)">Rooms &amp; Workshops</button>
+          <button class="pill" onclick="renderLog('writing', this)">Writing &amp; Videos</button>
+          <button class="pill" onclick="renderLog('cert', this)">Certificates</button>
+        </div>
+        <span class="count-tag mono" id="entryCount"></span>
+      </div>
+
+      <div id="stream"></div>
+    </main>
+  </div>
+
+  <script>
+    const deck = document.getElementById('deck');
+    deck.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        deck.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+
+    function slideDeck(offset) {
+      deck.scrollBy({ left: offset, behavior: 'smooth' });
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☾ Night Twilight' : '☀ Day Sunlit';
+    }
+
+    /* Generative Pleasant Ambient Forest Soundscape (Web Audio API) */
+    let audioCtx = null;
+    let isPlaying = false;
+    let chimeTimer = null;
+    let masterGain = null;
+
+    const dayNotes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
+    const nightNotes = [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 659.25];
+
+    function playSoftNote() {
+      if (!isPlaying || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const isDark = document.body.classList.contains('dark');
+      const pool = isDark ? nightNotes : dayNotes;
+      const freq = pool[Math.floor(Math.random() * pool.length)];
+
+      const osc = audioCtx.createOscillator();
+      const noteGain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(880, now);
+
+      noteGain.gain.setValueAtTime(0.0001, now);
+      noteGain.gain.exponentialRampToValueAtTime(0.09, now + 0.18);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.5);
+
+      osc.connect(filter);
+      filter.connect(noteGain);
+      noteGain.connect(masterGain);
+
+      osc.start(now);
+      osc.stop(now + 4.6);
+
+      const nextDelay = 1600 + Math.random() * 1800;
+      chimeTimer = setTimeout(playSoftNote, nextDelay);
+    }
+
+    function toggleAudio() {
+      const btn = document.getElementById('audioBtn');
+      if (!isPlaying) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isPlaying = true;
+        btn.textContent = '♫ Playing';
+        btn.classList.add('playing');
+        playSoftNote();
+      } else {
+        isPlaying = false;
+        clearTimeout(chimeTimer);
+        btn.textContent = '♫ Sound Off';
+        btn.classList.remove('playing');
+      }
+    }
+
+    /* Floating pollen motes */
+    const motesContainer = document.getElementById('motes');
+    for (let i = 0; i < 24; i++) {
+      const mote = document.createElement('div');
+      mote.className = 'mote';
+      mote.style.left = `${Math.random() * 100}vw`;
+      mote.style.width = `${Math.random() * 5 + 3}px`;
+      mote.style.height = mote.style.width;
+      mote.style.animationDuration = `${Math.random() * 12 + 10}s`;
+      mote.style.animationDelay = `-${Math.random() * 15}s`;
+      motesContainer.appendChild(mote);
+    }
+
+    /* Cursor-following glass glaze tracker */
+    document.addEventListener('pointermove', (e) => {
+      const tile = e.target.closest('.glass-tile');
+      if (!tile) return;
+      const rect = tile.getBoundingClientRect();
+      tile.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      tile.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+
+    /* Full Portfolio Log from Portfolio Materials */
+    const logEntries = [
+      {
+        year: "2026",
+        date: "DEC 2026",
+        type: "robotics",
+        badge: "Hardware Track",
+        title: "Cyberwave Cohort 3 — Physical Robotics Onboarding",
+        note: "Selected for the hardware track and initiated robot onboarding—bridging agentic software loops with real physical hardware.",
+        links: [{ label: "GitHub →", url: "https://github.com/saibala2905" }]
+      },
+      {
+        year: "2026",
+        date: "DEC 2026",
+        type: "writing",
+        badge: "Reflection",
+        title: "From KV Kasauli Stage to Iterative Decisions",
+        note: "Reciting Robert Frost's 'The Road Not Taken' in 9th standard at KV Kasauli, Himachal Pradesh, and revisiting what choosing paths actually means.",
+        links: [{ label: "LinkedIn Post →", url: "https://www.linkedin.com/feed/update/urn:li:activity:7537713701534187520/" }]
+      },
+      {
+        year: "2026",
+        date: "DEC 2026",
+        type: "build",
+        badge: "Hackathon",
+        title: "Merry Shipmas @ Zo House & System One Extraction Challenge",
+        note: "High-energy December hackathon sprints in Bengaluru shipping rapid prototypes and structured extraction pipelines.",
+        links: [{ label: "GitHub →", url: "https://github.com/saibala2905" }]
+      },
+      {
+        year: "2026",
+        date: "DEC 2026",
+        type: "cert",
+        badge: "Certificate · Datathon",
+        title: "Karnataka State Police Datathon 2026 (Hack2Skill & Zoho Catalyst)",
+        note: "Built and submitted the KSP AI autonomous crime intelligence prototype. Certificate ID: 2026H2S05DTH-P00635.",
+        links: [{ label: "View Drive Certificate →", url: "https://drive.google.com/file/d/18dvgSsuevzc21eznpOZ3mBQmQBe8NOwY/view?usp=drivesdk" }]
+      },
+      {
+        year: "2026",
+        date: "OCT 2026",
+        type: "robotics",
+        badge: "Robotics Sim",
+        title: "SO-101 Workcell: MuJoCo Sim, VLM Planner & SAC Policy",
+        note: "Language-driven robotic arm setup with verified pick-and-place skills, SAC grasp policies (98%/90%), Cyberwave twin backend, and LeRobot export.",
+        links: [{ label: "so101-workcell →", url: "https://github.com/saibala2905/so101-workcell" }]
+      },
+      {
+        year: "2026",
+        date: "OCT 2026",
+        type: "room",
+        badge: "AI Policy & Community",
+        title: "Digital Futures Lab Essay Launch & Hacktober Physical AI",
+        note: "Attended the Strategic Priorities for India AI Policy launch at Samagata Foundation and teamed up with 'localhost' at RGA Tech Park.",
+        links: [{ label: "LinkedIn →", url: "https://www.linkedin.com/in/saibala-sundram" }]
+      },
+      {
+        year: "2026",
+        date: "SEP 2026",
+        type: "room",
+        badge: "Workshop",
+        title: "NVIDIA Fast-Track Physical AI Workshop @ IISc",
+        note: "Spent the day at IISc Bengaluru exploring what it takes to turn an AI model into an embodied physical robot.",
+        links: [{ label: "LinkedIn →", url: "https://www.linkedin.com/in/saibala-sundram" }]
+      },
+      {
+        year: "2026",
+        date: "SEP 2026",
+        type: "writing",
+        badge: "Essay + Code",
+        title: "When AI Shouldn’t Guess: JEV & ITR-2 Validation Experiment",
+        note: "Explored System One / JEV primitives for discrepancy diagnosis and designing AI that expresses uncertainty instead of hallucinating.",
+        links: [
+          { label: "itr2-evidence-reasoning-jev →", url: "https://github.com/saibala2905/itr2-evidence-reasoning-jev" },
+          { label: "Read Essay →", url: "https://www.linkedin.com/pulse/when-ai-shouldnt-guess-exploring-jev-through-itr-2-saibala-sundram-q6kpf/" }
+        ]
+      },
+      {
+        year: "2026",
+        date: "SEP 2026",
+        type: "build",
+        badge: "3-Day Hackathon",
+        title: "IndustryAI Code Camp @ SAP Labs Bengaluru",
+        note: "Three days, one team, tackling real-world enterprise AI challenges during an intensive sprint at SAP Labs.",
+        links: [{ label: "LinkedIn Post →", url: "https://www.linkedin.com/feed/update/urn:li:activity:7497803860376297473/" }]
+      },
+      {
+        year: "2026",
+        date: "2026",
+        type: "cert",
+        badge: "Certificate · Cohere",
+        title: "Cohere For AI — ML Summer School 2026",
+        note: "Completed ML Summer School 2026 with the Cohere For AI global research community.",
+        links: [{ label: "View Drive Certificate →", url: "https://drive.google.com/file/d/1HWG6A6_PRDnUZNnyqRkUJTWreELryyld/view?usp=drivesdk" }]
+      },
+      {
+        year: "2026",
+        date: "2026",
+        type: "writing",
+        badge: "YouTube // @turingnexus",
+        title: "Tamil Tech Walkthroughs & GTA VI Playthroughs",
+        note: "Published RAG Explained in Tamil (n8n + Qdrant + Local LLM), AI Customer Support Agent builds, and Tamil gaming streams.",
+        links: [
+          { label: "RAG in Tamil →", url: "https://www.youtube.com/watch?v=iwuP5TJmSWk" },
+          { label: "AI Support Agent →", url: "https://www.youtube.com/watch?v=Frqt9aPzbnQ" },
+          { label: "@turingnexus →", url: "https://www.youtube.com/@turingnexus" }
+        ]
+      },
+      {
+        year: "2025",
+        date: "MAR 2025",
+        type: "writing",
+        badge: "Career Milestone",
+        title: "Wrapping Up 3.5 Years at Cymbeline & Joining SAP",
+        note: "Transitioned from IoT & ML Engineering at Cymbeline Innovation to joining SAP Bengaluru as an AI Developer.",
+        links: [
+          { label: "One Year at SAP →", url: "https://www.linkedin.com/pulse/one-year-sap-learning-firsts-gratitude-saibala-sundram-ssavf/" },
+          { label: "Cymbeline Reflection →", url: "https://www.linkedin.com/pulse/my-last-working-day-cymbeline-saibala-sundram-wljec/" }
+        ]
+      },
+      {
+        year: "2025",
+        date: "FEB 2025",
+        type: "build",
+        badge: "Multi-Agent PoC",
+        title: "Enhancing Project Planning with CrewAI Flow",
+        note: "Built a multi-agent workflow automating OpenProject work packages and task allocation—and documented the open questions it raised.",
+        links: [
+          { label: "open_project_automation →", url: "https://github.com/saibala2905/open_project_automation" },
+          { label: "Read Article →", url: "https://www.linkedin.com/pulse/enhancing-project-planning-ai-agents-crewai-flow-saibala-sundram-bi82c/" }
+        ]
+      },
+      {
+        year: "2024",
+        date: "SEP 2024",
+        type: "cert",
+        badge: "Certificate · AI Engineering",
+        title: "Certified AI Engineer — AI PM Bootcamp",
+        note: "Completed the 10-week international AI PM & Engineering cohort building end-to-end ML and AI solutions.",
+        links: [{ label: "View Drive Certificate →", url: "https://drive.google.com/file/d/1wh8b0S6H19q6eQ15Fzn_6SdINtsbG-Z3/view?usp=drivesdk" }]
+      },
+      {
+        year: "2024",
+        date: "MAY 2024",
+        type: "build",
+        badge: "Google Hackathon",
+        title: "Arachnospec — Chat with YouTube Videos (Chrome Extension)",
+        note: "Built a Gemini Pro-powered Chrome extension for the Google DevPost Generative AI Hackathon to turn YouTube videos into interactive Q&A.",
+        links: [
+          { label: "GitHub Repo →", url: "https://github.com/saibala2905/google_hackathon_arachnospec" },
+          { label: "DevPost Showcase →", url: "https://devpost.com/software/arachnospec" }
+        ]
+      },
+      {
+        year: "2024",
+        date: "2024",
+        type: "room",
+        badge: "Bengaluru Tech Rooms",
+        title: "IIM-B InnovAI, GDG Cloud, WIX DevStudio & Kalambagam'24",
+        note: "Active year across Bengaluru builder rooms—from LLM production meetups at Electronic City to AI Tamil Nadu's Tamil LLM summit.",
+        links: [{ label: "tamil-dataset-creation-tools →", url: "https://github.com/saibala2905/tamil-dataset-creation-tools" }]
+      },
+      {
+        year: "2024",
+        date: "FEB 2024",
+        type: "build",
+        badge: "Fine-Tuning",
+        title: "Natural Language to NoSQL & Pokédex T5 Engine",
+        note: "Fine-tuned T5 models to translate plain English prompts into NoSQL queries and structured Pokédex lookups.",
+        links: [
+          { label: "Prompt_To_NoSQL →", url: "https://github.com/saibala2905/Prompt_To_NoSQL" },
+          { label: "Read Essay →", url: "https://www.linkedin.com/pulse/simplifying-nosql-queries-natural-language-journey-begins-sundram-28ivc/" }
+        ]
+      },
+      {
+        year: "2024",
+        date: "FEB 2024",
+        type: "cert",
+        badge: "Certificate · IBM",
+        title: "Build a Chatbot to Analyze PDF Files Using LLM",
+        note: "IBM Developer Skills Network / Cognitive Class certification on RAG, vector stores, and containerized LLM apps.",
+        links: [
+          { label: "View Drive Certificate →", url: "https://drive.google.com/file/d/1WwmpnDp_eHxqT-yaLg_d_XaAOLs1nBUN/view?usp=drivesdk" },
+          { label: "Verify Credential →", url: "https://courses.cognitiveclass.ai/certificates/60cf12a74f16459887705eea088790dd" }
+        ]
+      },
+      {
+        year: "2023",
+        date: "OCT 2023",
+        type: "writing",
+        badge: "LLM Guide",
+        title: "Optimizing Llama-2 Fine-Tuning in Google Colab",
+        note: "Experimented with memory-efficient Llama-2 7B fine-tuning and LangChain document loaders on free-tier GPUs.",
+        links: [
+          { label: "Llama2CustomDataEmbedding →", url: "https://github.com/saibala2905/Llama2CustomDataEmbedding" },
+          { label: "Read Guide →", url: "https://www.linkedin.com/pulse/optimizing-llama-2-fine-tuning-google-colab-efficient-saibala-sundram-brjcc/" }
+        ]
+      },
+      {
+        year: "2023",
+        date: "2023",
+        type: "cert",
+        badge: "Badges & Credentials",
+        title: "dbt Fundamentals & Google I/O '23 Attendee",
+        note: "Earned analytics engineering certification with dbt Labs and participated in Google I/O '23 & Snowflake Build Bengaluru.",
+        links: [
+          { label: "dbt Credential →", url: "https://credentials.getdbt.com/801803ac-e241-4adc-9f89-a1e260b3d922" },
+          { label: "Google I/O Badge →", url: "https://developers.google.com/profile/badges/events/io/2023/attendee" }
+        ]
+      },
+      {
+        year: "2021",
+        date: "JUL 2021",
+        type: "robotics",
+        badge: "IEEE Publication · ISRO",
+        title: "LIBS Laser-Induced Plasma Spectra Denoising (IEEE CONECCT)",
+        note: "Developed an automated GUI and baseline-correction pipeline during my LEOS-ISRO apprenticeship, achieving ~99% elemental detection accuracy.",
+        links: [
+          { label: "IEEE Xplore Paper →", url: "https://ieeexplore.ieee.org/abstract/document/9622605/" },
+          { label: "Google Scholar →", url: "https://scholar.google.com/citations?user=70YCCmsAAAAJ&hl=en" }
+        ]
+      },
+      {
+        year: "2021",
+        date: "APR 2021",
+        type: "cert",
+        badge: "Certificate · AI-for-India",
+        title: "Face Recognition App in Python — HCL GUVI Guinness World Record Event",
+        note: "Built a Python computer-vision face recognition app as part of the landmark AI-for-India event (ID: TF9189m069y712XNC5).",
+        links: [{ label: "View Drive Certificate →", url: "https://drive.google.com/file/d/1QuqSoDEay3LeKw921EkODFw-k_eDDjtj/view?usp=drivesdk" }]
+      }
+    ];
+
+    function renderLog(filter, btn) {
+      if (btn) {
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const items = filter === 'all' ? logEntries : logEntries.filter(i => i.type === filter);
+      document.getElementById('entryCount').textContent = `${items.length} entries`;
+
+      const years = [...new Set(items.map(i => i.year))];
+      document.getElementById('stream').innerHTML = years.map(yr => {
+        const group = items.filter(i => i.year === yr);
+        return `
+          <section class="year-block">
+            <div class="year-heading mono">${yr}</div>
+            <div class="stream">
+              ${group.map(m => `
+                <div class="v-item">
+                  <article class="v-card glass-tile">
+                    <div class="meta mono">
+                      <span class="badge ${m.type === 'cert' ? 'cert-badge' : ''}">${m.badge}</span>
+                      <span class="date">${m.date}</span>
+                    </div>
+                    <h2>${m.title}</h2>
+                    <p>${m.note}</p>
+                    <div class="links">
+                      ${m.links.map(l => `<a href="${l.url}" target="_blank">${l.label}</a>`).join('')}
+                    </div>
+                  </article>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+    renderLog('all');
+  </script>
+</body>
+</html>
